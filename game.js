@@ -81,6 +81,18 @@ const KEY_BINDINGS = {
   restart: ["r", "R"]
 };
 
+// 音声設定: 各操作に対応するMP3ファイルのパスを指定します（空文字列の場合は音なし）
+const SOUNDS = {
+  moveLeft: "決定ボタンを押す2.mp3",           // 左移動
+  moveRight: "決定ボタンを押す2.mp3",          // 右移動
+  softDrop: "決定ボタンを押す38.mp3",           // ソフトドロップ
+  rotateRight: "決定ボタンを押す52.mp3",        // 右回転
+  rotateLeft: "決定ボタンを押す52.mp3",         // 左回転
+  hardDrop: "ビープ音3.mp3",           // ハードドロップ
+  hold: "カーソル移動1.mp3",               // ホールド
+  lineClear: "決定ボタンを押す53.mp3"           // ラインクリア
+};
+
 function getActionFromKey(event) {
   const key = event.key;
   const lower = typeof key === "string" ? key.toLowerCase() : key;
@@ -99,6 +111,18 @@ function getActionFromKey(event) {
   }
 
   return null;
+}
+
+// 音声再生関数: 指定したアクションの音声ファイルがあれば再生します
+function playSound(action) {
+  const soundPath = SOUNDS[action];
+  if (!soundPath) return; // 空文字列または未設定の場合は再生しない
+
+  const audio = new Audio(soundPath);
+  audio.play().catch(e => {
+    // 音声再生に失敗した場合（ファイルが見つからない、ブラウザの制限など）
+    console.log(`音声再生失敗 (${action}):`, e.message);
+  });
 }
 
 let board;
@@ -232,6 +256,7 @@ function clearLines() {
     score += points[cleared] * level;
     lines += cleared;
     level = Math.floor(lines / 10) + 1;
+    playSound("lineClear"); // ラインクリア時に音を再生
   }
 }
 
@@ -609,30 +634,37 @@ document.addEventListener("keydown", event => {
     case "moveLeft":
       event.preventDefault();
       movePiece(-1);
+      playSound("moveLeft");
       break;
     case "moveRight":
       event.preventDefault();
       movePiece(1);
+      playSound("moveRight");
       break;
     case "softDrop":
       event.preventDefault();
       softDrop();
+      playSound("softDrop");
       break;
     case "rotateRight":
       event.preventDefault();
       rotatePiece("right");
+      playSound("rotateRight");
       break;
     case "rotateLeft":
       event.preventDefault();
       rotatePiece("left");
+      playSound("rotateLeft");
       break;
     case "hardDrop":
       event.preventDefault();
       hardDrop();
+      playSound("hardDrop");
       break;
     case "hold":
       event.preventDefault();
       holdPiece();
+      playSound("hold");
       break;
   }
 });
