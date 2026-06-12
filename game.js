@@ -16,6 +16,7 @@ const linesEl = document.getElementById("lines");
 const levelEl = document.getElementById("level");
 const highScoreEl = document.getElementById("highscore");
 const restartButton = document.getElementById("restart");
+const speedModeSelect = document.getElementById("speed-mode");
 
 // 一般的なテトリミノ配色
 const COLORS = {
@@ -136,6 +137,7 @@ let score;
 let lines;
 let level;
 let highScore;
+let speedMode;
 
 let dropCounter;
 let lastTime;
@@ -566,7 +568,25 @@ function updateStats() {
 }
 
 function getDropInterval() {
+  if (speedMode === "fixed") {
+    return 1000;
+  }
+
   return Math.max(80, 1000 - (level - 1) * 80);
+}
+
+function setSpeedMode(mode) {
+  speedMode = mode === "fixed" ? "fixed" : "accelerate";
+
+  if (speedModeSelect) {
+    speedModeSelect.value = speedMode;
+  }
+
+  try {
+    localStorage.setItem("tetris_speed_mode", speedMode);
+  } catch (e) {
+    // localStorage が使えない環境では無視
+  }
 }
 
 function update(time = 0) {
@@ -611,6 +631,12 @@ function restartGame() {
   spawnPiece();
   updateStats();
   updatePanels();
+}
+
+if (speedModeSelect) {
+  speedModeSelect.addEventListener("change", event => {
+    setSpeedMode(event.target.value);
+  });
 }
 
 document.addEventListener("keydown", event => {
@@ -677,6 +703,13 @@ try {
   highScore = Number.isNaN(saved) ? 0 : saved;
 } catch (e) {
   highScore = 0;
+}
+
+try {
+  const savedSpeedMode = localStorage.getItem("tetris_speed_mode");
+  setSpeedMode(savedSpeedMode === "fixed" ? "fixed" : "accelerate");
+} catch (e) {
+  setSpeedMode("accelerate");
 }
 
 if (highScoreEl) highScoreEl.textContent = highScore;

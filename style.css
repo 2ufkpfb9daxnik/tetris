@@ -67,6 +67,23 @@ h2 {
   font-size: 14px;
 }
 
+.mode-box label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.mode-box select {
+  width: 100%;
+  padding: 10px 12px;
+  background: #0f172a;
+  color: #f9fafb;
+  border: 1px solid #475569;
+  border-radius: 10px;
+  font: inherit;
+}
+
 button {
   width: 100%;
   padding: 10px 12px;
