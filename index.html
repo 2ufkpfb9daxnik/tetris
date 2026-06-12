@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vanilla Tetris</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="game-area">
+      <canvas id="board" width="300" height="600"></canvas>
+    </section>
+
+    <aside class="status-panel">
+      <div class="panel-box">
+        <h2>Next</h2>
+        <canvas id="next" width="120" height="120"></canvas>
+      </div>
+
+      <div class="panel-box">
+        <h2>Hold</h2>
+        <canvas id="hold" width="120" height="120"></canvas>
+      </div>
+
+      <div class="stats">
+        <p>Score: <span id="score">0</span></p>
+        <p>Lines: <span id="lines">0</span></p>
+        <p>Level: <span id="level">1</span></p>
+      </div>
+
+      <button id="restart">Restart</button>
+    </aside>
+
+    <aside class="controls-panel">
+      <div class="controls">
+        <h2>操作</h2>
+        <p>← →：移動</p>
+        <p>↓：ソフトドロップ</p>
+        <p>↑ / X：右回転</p>
+        <p>Z：左回転</p>
+        <p>Space：ハードドロップ</p>
+        <p>C / Shift：ホールド</p>
+        <p>P：一時停止</p>
+        <p>R：リスタート</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
