@@ -14,6 +14,7 @@ const holdCtx = holdCanvas.getContext("2d");
 const scoreEl = document.getElementById("score");
 const linesEl = document.getElementById("lines");
 const levelEl = document.getElementById("level");
+const highScoreEl = document.getElementById("highscore");
 const restartButton = document.getElementById("restart");
 
 // 一般的なテトリミノ配色
@@ -67,6 +68,39 @@ const SHAPES = {
 
 const TYPES = ["I", "J", "L", "O", "S", "T", "Z"];
 
+// キー設定: ここを編集すれば操作を自由に変更できます
+const KEY_BINDINGS = {
+  moveLeft: ["ArrowLeft", "j", "J"],
+  moveRight: ["ArrowRight", "l", "L"],
+  softDrop: ["ArrowDown", "k", "K"],
+  rotateRight: ["ArrowUp", "x", "X", "f", "F"],
+  rotateLeft: ["z", "Z", "d", "D"],
+  hardDrop: ["i", "I"],
+  hold: ["c", "C", "Shift"],
+  pause: ["p", "P"],
+  restart: ["r", "R"]
+};
+
+function getActionFromKey(event) {
+  const key = event.key;
+  const lower = typeof key === "string" ? key.toLowerCase() : key;
+
+  for (const action in KEY_BINDINGS) {
+    const binds = KEY_BINDINGS[action];
+
+    for (const b of binds) {
+      // 英字は小文字で比較、それ以外はそのまま比較
+      if (b.length === 1 && /[a-z]/i.test(b)) {
+        if (lower === b.toLowerCase()) return action;
+      } else {
+        if (key === b) return action;
+      }
+    }
+  }
+
+  return null;
+}
+
 let board;
 let active;
 let nextQueue;
@@ -77,6 +111,7 @@ let canHold;
 let score;
 let lines;
 let level;
+let highScore;
 
 let dropCounter;
 let lastTime;
@@ -489,6 +524,20 @@ function updateStats() {
   scoreEl.textContent = score;
   linesEl.textContent = lines;
   levelEl.textContent = level;
+
+  // 最高スコアを更新して localStorage に保存
+  if (typeof highScore === "number") {
+    if (score > highScore) {
+      highScore = score;
+      try {
+        localStorage.setItem("tetris_highscore", String(highScore));
+      } catch (e) {
+        // localStorage が使えない環境では無視
+      }
+    }
+  }
+
+  if (highScoreEl) highScoreEl.textContent = highScore;
 }
 
 function getDropInterval() {
@@ -540,47 +589,65 @@ function restartGame() {
 }
 
 document.addEventListener("keydown", event => {
-  const key = event.key;
+  const action = getActionFromKey(event);
 
-  if (key === "r" || key === "R") {
+  if (!action) return;
+
+  if (action === "restart") {
     restartGame();
     return;
   }
 
-  if (key === "p" || key === "P") {
-    if (!gameOver) {
-      paused = !paused;
-    }
+  if (action === "pause") {
+    if (!gameOver) paused = !paused;
     return;
   }
 
   if (gameOver || paused) return;
 
-  if (key === "ArrowLeft") {
-    event.preventDefault();
-    movePiece(-1);
-  } else if (key === "ArrowRight") {
-    event.preventDefault();
-    movePiece(1);
-  } else if (key === "ArrowDown") {
-    event.preventDefault();
-    softDrop();
-  } else if (key === "ArrowUp" || key === "x" || key === "X") {
-    event.preventDefault();
-    rotatePiece("right");
-  } else if (key === "z" || key === "Z") {
-    event.preventDefault();
-    rotatePiece("left");
-  } else if (key === " ") {
-    event.preventDefault();
-    hardDrop();
-  } else if (key === "c" || key === "C" || key === "Shift") {
-    event.preventDefault();
-    holdPiece();
+  switch (action) {
+    case "moveLeft":
+      event.preventDefault();
+      movePiece(-1);
+      break;
+    case "moveRight":
+      event.preventDefault();
+      movePiece(1);
+      break;
+    case "softDrop":
+      event.preventDefault();
+      softDrop();
+      break;
+    case "rotateRight":
+      event.preventDefault();
+      rotatePiece("right");
+      break;
+    case "rotateLeft":
+      event.preventDefault();
+      rotatePiece("left");
+      break;
+    case "hardDrop":
+      event.preventDefault();
+      hardDrop();
+      break;
+    case "hold":
+      event.preventDefault();
+      holdPiece();
+      break;
   }
 });
 
 restartButton.addEventListener("click", restartGame);
+
+// 初期化: localStorage から最高スコアを読み込む
+try {
+  const saved = parseInt(localStorage.getItem("tetris_highscore"), 10);
+  highScore = Number.isNaN(saved) ? 0 : saved;
+} catch (e) {
+  highScore = 0;
+}
+
+if (highScoreEl) highScoreEl.textContent = highScore;
 
 restartGame();
 requestAnimationFrame(update);
